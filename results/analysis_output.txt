@@ -1,0 +1,98 @@
+--- Q1. What does the business look like by segment?
+  segment   | finished_deals | win_rate_pct | avg_won_deal | median_days_to_win |  won_value  
+------------+----------------+--------------+--------------+--------------------+-------------
+ SMB        |           3753 |         15.3 |         6801 |                 63 |  3910800.00
+ Mid-Market |           2047 |         14.7 |        24762 |                 80 |  7453400.00
+ Enterprise |            806 |         17.7 |        92483 |                124 | 13225100.00
+ All        |           6606 |         15.4 |        24131 |                 71 | 24589300.00
+(4 rows)
+
+--- Q2. Where do deals die?
+ stage_name  | reached | advanced | advance_pct | pct_of_all_deals | value_lost  | weakest_rank 
+-------------+---------+----------+-------------+------------------+-------------+--------------
+ Prospecting |    6606 |     4131 |        62.5 |            100.0 | 58142600.00 |            2
+ Qualified   |    4131 |     2923 |        70.8 |             62.5 | 26083600.00 |            3
+ Demo        |    2923 |     2116 |        72.4 |             44.2 | 17784800.00 |            4
+ Proposal    |    2116 |     1257 |        59.4 |             32.0 | 18914300.00 |            1
+ Negotiation |    1257 |     1019 |        81.1 |             19.0 |  5929700.00 |            5
+(5 rows)
+
+--- Q3. Does fast follow-up after a proposal help?
+        follow_up        | proposals | win_pct | smb_pct | mid_market_pct | enterprise_pct 
+-------------------------+-----------+---------+---------+----------------+----------------
+ 1. Within 3 days        |       880 |    61.6 |    62.7 |           60.1 |           60.4
+ 2. 4 to 7 days          |       820 |    44.3 |    44.3 |           40.6 |           52.8
+ 3. Over 7 days or never |       416 |    27.4 |    28.1 |           23.6 |           34.5
+(3 rows)
+
+--- Q3b. What could faster follow-up be worth?
+ slower_proposals | wins_now | wins_at_fast_rate | added_value 
+------------------+----------+-------------------+-------------
+             1236 |      477 |               761 |     5561436
+(1 row)
+
+--- Q4. Which lead sources are worth the effort?
+  source  | finished_deals | win_rate_pct | won_value_per_deal | pct_of_deals | pct_of_won_value 
+----------+----------------+--------------+--------------------+--------------+------------------
+ Referral |            772 |         20.6 |               4896 |         11.7 |             15.4
+ Inbound  |           2243 |         17.6 |               4086 |         34.0 |             37.3
+ Outbound |           2351 |         14.9 |               3860 |         35.6 |             36.9
+ Event    |           1240 |          9.3 |               2073 |         18.8 |             10.5
+(4 rows)
+
+--- Q5. Which reps are losing deals at a specific stage?
+   rep_name   | stage_name | deals_at_stage | rep_advance_pct | expected_pct | z_score 
+--------------+------------+----------------+-----------------+--------------+---------
+ Jordan Ellis | Demo       |             83 |            37.3 |         72.7 |   -7.25
+ Skyler Ellis | Demo       |             86 |            41.9 |         72.3 |   -6.31
+ Riley Grant  | Proposal   |             64 |            40.6 |         59.1 |   -3.02
+(3 rows)
+
+--- Q6. Which reps are slowest to follow up on proposals?
+   rep_name    | proposals | median_days | over_7_days_or_never_pct | team_avg_pct | slowest_rank 
+---------------+-----------+-------------+--------------------------+--------------+--------------
+ Dakota Hughes |        54 |           9 |                     68.5 |         19.6 |            1
+ Casey Iverson |        51 |           7 |                     54.9 |         19.6 |            2
+ Jordan Diaz   |        45 |           4 |                     28.9 |         19.6 |            3
+ Riley Foster  |        55 |           4 |                     25.5 |         19.6 |            4
+ Avery Diaz    |        55 |           4 |                     23.6 |         19.6 |            5
+(5 rows)
+
+--- Q7. Are we hitting quota, and is it improving?
+ quarter_start |   booked   |   quota    | attainment_pct | change_pct | reps_at_quota 
+---------------+------------+------------+----------------+------------+---------------
+ 2025-01-01    | 3770600.00 | 4480000.00 |           84.2 |            |            14
+ 2025-04-01    | 3909800.00 | 4480000.00 |           87.3 |        3.7 |            14
+ 2025-07-01    | 4030200.00 | 4480000.00 |           90.0 |        3.1 |            13
+ 2025-10-01    | 4267100.00 | 4480000.00 |           95.2 |        5.9 |            14
+(4 rows)
+
+--- Q8. How much of the open pipeline is real?
+               condition               | deals |    value    | pct_of_pipeline 
+---------------------------------------+-------+-------------+-----------------
+ 1. Quiet 45+ days and past close date |   191 |  4446200.00 |            26.2
+ 2. Quiet 45+ days                     |     6 |   269100.00 |             1.6
+ 3. Active, past close date            |    24 |   616300.00 |             3.6
+ 4. Healthy                            |   421 | 11626500.00 |            68.6
+(4 rows)
+
+--- Q9. What is the open pipeline really worth?
+ stage_name  | open_deals | listed_value | quiet_deals | expected_value 
+-------------+------------+--------------+-------------+----------------
+ Prospecting |        131 |   3370300.00 |           0 |      507143.93
+ Qualified   |        207 |   5011700.00 |          99 |      701595.22
+ Demo        |        142 |   4887500.00 |          50 |     1157843.38
+ Proposal    |        124 |   2898200.00 |          48 |      971312.00
+ Negotiation |         38 |    790400.00 |           0 |      638008.24
+             |        642 |  16958100.00 |         197 |     3975902.77
+(6 rows)
+
+--- Q10. Can we trust the forecast? Test it against the past
+ forecast_date | open_deals | listed_value | forecast | actually_won | forecast_error_pct 
+---------------+------------+--------------+----------+--------------+--------------------
+ 2024-09-30    |        522 |  15261200.00 |  4080488 |   5112400.00 |              -20.2
+ 2024-12-31    |        546 |  15095900.00 |  3904104 |   4492300.00 |              -13.1
+ 2025-03-31    |        574 |  15425000.00 |  4289319 |   4438600.00 |               -3.4
+ 2025-06-30    |        578 |  16298500.00 |  4270309 |   4638000.00 |               -7.9
+(4 rows)
+
